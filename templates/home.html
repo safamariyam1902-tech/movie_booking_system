@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Screening</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main>
+    <section class="hero">
+        <div class="hero-content">
+
+            <span class="eyebrow">
+                YOUR CINEMA EXPERIENCE STARTS HERE
+            </span>
+
+            <h1>
+                Movies are better
+                <br>
+                <span>on the big screen.</span>
+            </h1>
+
+            <p>
+                Discover the latest movies, choose your favourite
+                show and reserve your seats in just a few clicks.
+                Your next great movie experience is waiting.
+            </p>
+
+            <a class="btn btn-primary"
+               href="{% url 'movie_list' %}">
+                Explore Movies →
+            </a>
+
+        </div>
+
+        <div class="hero-art">
+            <div class="ticket-art">
+                <span>NOW SHOWING</span>
+                <strong>
+                    YOUR<br>
+                    NEXT<br>
+                    FAVOURITE<br>
+                    MOVIE
+                </strong>
+                <small>BOOK YOUR SEAT</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PICK YOUR STORY</span>
+                <h2>Featured Movies</h2>
+            </div>
+
+            <a class="text-link"
+               href="{% url 'movie_list' %}">
+                View All Movies →
+            </a>
+        </div>
+
+        <div class="movie-grid">
+
+            {% for movie in movies %}
+
+            <article class="movie-card">
+
+                <a href="{% url 'movie_detail' movie.id %}">
+
+                    {% if movie.poster %}
+                        <img class="poster"
+                             src="{{ movie.poster.url }}"
+                             alt="{{ movie.movie_name }}">
+                    {% else %}
+                        <div class="poster poster-placeholder">
+                            CINEMA
+                        </div>
+                    {% endif %}
+
+                </a>
+
+                <div class="movie-info">
+
+                    <span class="movie-language">
+                        {{ movie.language }}
+                        · {{ movie.duration }} min
+                    </span>
+
+                    <h3>{{ movie.movie_name }}</h3>
+
+                    <a class="card-link"
+                       href="{% url 'movie_detail' movie.id %}">
+                        View Details →
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <div class="empty-state">
+                No movies available yet.
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>

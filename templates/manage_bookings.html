@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bookings</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+
+<main class="page-wrap">
+
+    <div class="page-heading">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Manage Bookings</h1>
+        <p>View and manage customer bookings.</p>
+    </div>
+
+    <form method="get" class="filter-bar">
+
+        <input type="search"
+               name="q"
+               value="{{ search_query }}"
+               placeholder="Search booking reference or customer">
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a href="{% url 'manage_bookings' %}"
+           class="btn btn-light">
+            Clear
+        </a>
+
+    </form>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Movie / Theatre</th>
+                    <th>Seats</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for booking in bookings %}
+
+                <tr>
+
+                    <td>{{ booking.booking_reference }}</td>
+
+                    <td>
+                        {{ booking.customer_name }}
+                        <small class="table-sub">
+                            {{ booking.email }}
+                        </small>
+                    </td>
+
+                    <td>
+                        {{ booking.show.movie.movie_name }}
+                        <small class="table-sub">
+                            {{ booking.show.theatre.theatre_name }}
+                        </small>
+                    </td>
+
+                    <td>
+                        {% for item in booking.booked_seats.all %}
+                            {{ item.seat.seat_number }}
+                            {% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            —
+                        {% endfor %}
+                    </td>
+
+                    <td>₹{{ booking.total_amount }}</td>
+
+                    <td>
+                        <span class="status {{ booking.status|lower }}">
+                            {{ booking.status }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if booking.status == "Confirmed" %}
+
+                        <form method="post"
+                              action="{% url 'cancel_booking' booking.id %}"
+                              onsubmit="return confirm('Cancel this booking?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-small">
+                                Cancel
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                            Cancelled
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">No bookings found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+{% include 'footer.html' %}
+</body>
+</html>

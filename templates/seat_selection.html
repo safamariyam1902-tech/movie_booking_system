@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Seats</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="page-wrap">
+
+    <div class="page-heading">
+        <span class="eyebrow">STEP 2 OF 2</span>
+        <h1>Select Your Seats</h1>
+
+        <p>
+            {{ show.movie.movie_name }}
+            · {{ show.theatre.theatre_name }}
+            · {{ show.show_date }}
+            · {{ show.show_time|time:"g:i A" }}
+        </p>
+    </div>
+
+    <div class="booking-layout">
+
+        <section class="booking-panel">
+
+            <div class="screen">
+                SCREEN THIS WAY
+            </div>
+
+            <form method="post" id="bookingForm">
+                {% csrf_token %}
+
+                <div class="seat-grid" id="seatGrid">
+
+                    {% for seat in show.theatre.seats.all %}
+
+                        {% if seat.id in booked_ids %}
+
+                            <span class="seat booked">
+                                {{ seat.seat_number }}
+                            </span>
+
+                        {% else %}
+
+                            <label class="seat">
+                                <input
+                                    type="checkbox"
+                                    name="seats"
+                                    value="{{ seat.id }}"
+                                >
+                                <span>{{ seat.seat_number }}</span>
+                            </label>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="seat-legend">
+                    <span><i class="legend available"></i> Available</span>
+                    <span><i class="legend booked"></i> Booked</span>
+                </div>
+
+                <h2 class="form-title">Customer Details</h2>
+
+                <div class="form-field">
+                    <label for="{{ form.customer_name.id_for_label }}">
+                        Full Name
+                    </label>
+                    {{ form.customer_name }}
+                    {{ form.customer_name.errors }}
+                </div>
+
+                <div class="form-field">
+                    <label for="{{ form.email.id_for_label }}">
+                        Email Address
+                    </label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+                {% if error %}
+                    <p class="error-message">{{ error }}</p>
+                {% endif %}
+
+                <button
+                    class="btn btn-primary btn-wide"
+                    type="button"
+                    id="confirmBookingBtn">
+
+                    Confirm Booking
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <aside class="summary-panel">
+
+            <span class="eyebrow">BOOKING SUMMARY</span>
+
+            <h2>{{ show.movie.movie_name }}</h2>
+
+            <p>{{ show.theatre.theatre_name }}</p>
+
+            <p>{{ show.show_date }}</p>
+
+            <hr>
+
+            <div class="summary-line">
+                <span>Ticket Price</span>
+                <strong id="ticketPrice" data-price="{{ ticket_price }}">
+                    ₹{{ ticket_price }}
+                </strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Selected Seats</span>
+                <strong id="selectedCount">{{ selected_count }}</strong>
+            </div>
+
+            <div class="summary-line total-line">
+                <span>Total Amount</span>
+                <strong id="totalAmount">₹{{ total_amount }}</strong>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- RECOMMENDED MOVIES -->
+
+    <section class="recommended-section">
+
+    <div class="recommended-heading">
+        <span class="eyebrow">EXPLORE MORE</span>
+        <h2>Recommended Movies</h2>
+        <p>Discover more movies you might enjoy.</p>
+    </div>
+
+    <div class="recommended-grid">
+
+        {% for movie in recommended_movies %}
+
+        <div class="recommended-card">
+
+            <a href="{% url 'movie_detail' movie.id %}">
+
+                {% if movie.poster %}
+                    <img
+                        src="{{ movie.poster.url }}"
+                        alt="{{ movie.movie_name }}"
+                    >
+                {% else %}
+                    <div class="recommended-placeholder">
+                        CINEMA
+                    </div>
+                {% endif %}
+
+            </a>
+
+            <div class="recommended-info">
+
+                <h3>{{ movie.movie_name }}</h3>
+
+                <p>
+                    {{ movie.language }} · {{ movie.duration }} min
+                </p>
+
+                <a href="{% url 'movie_detail' movie.id %}"
+                   class="btn btn-outline">
+                    View Movie →
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p>No other movies available in this genre.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+</main>
+
+<!-- LOGIN POPUP -->
+<div class="login-modal" id="loginModal">
+
+    <div class="login-popup">
+
+        <button type="button" class="close-modal" id="closeModal">
+            &times;
+        </button>
+
+        <span class="eyebrow">WELCOME BACK</span>
+
+        <h2>Login to Continue</h2>
+
+        <p>Please login to confirm your movie booking.</p>
+
+        <form method="post" action="{% url 'login' %}">
+
+            {% csrf_token %}
+
+            <div class="form-field">
+                <label for="popupUsername">Username</label>
+                <input
+                    type="text"
+                    id="popupUsername"
+                    name="username"
+                    placeholder="Enter your username"
+                    required>
+            </div>
+
+            <div class="form-field">
+                <label for="popupPassword">Password</label>
+                <input
+                    type="password"
+                    id="popupPassword"
+                    name="password"
+                    placeholder="Enter your password"
+                    required>
+            </div>
+
+            <input
+                type="hidden"
+                name="next"
+                value="{{ request.get_full_path }}">
+
+            <button type="submit" class="login-btn">
+                Login
+            </button>
+
+        </form>
+
+        <p class="popup-signup">
+            Don't have an account?
+            <a href="{% url 'register' %}">Sign Up</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% include 'footer.html' %}
+
+<!-- LIVE SEAT PRICE CALCULATION -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // LIVE SEAT PRICE CALCULATION
+
+    const seats = document.querySelectorAll(
+        'input[name="seats"]'
+    );
+
+    const ticketPrice = parseFloat(
+        document.getElementById("ticketPrice").dataset.price
+    );
+
+    const selectedCount = document.getElementById("selectedCount");
+    const totalAmount = document.getElementById("totalAmount");
+
+    function updateTotal() {
+
+        let count = document.querySelectorAll(
+            'input[name="seats"]:checked'
+        ).length;
+
+        let total = count * ticketPrice;
+
+        selectedCount.textContent = count;
+        totalAmount.textContent = "₹" + total.toFixed(2);
+    }
+
+    seats.forEach(function (seat) {
+        seat.addEventListener("change", updateTotal);
+    });
+
+    updateTotal();
+
+
+    // LOGIN POPUP
+
+    const confirmButton = document.getElementById("confirmBookingBtn");
+    const bookingForm = document.getElementById("bookingForm");
+
+    const loginModal = document.getElementById("loginModal");
+    const closeModal = document.getElementById("closeModal");
+
+    const isLoggedIn =
+        {{ user.is_authenticated|yesno:"true,false" }};
+
+    confirmButton.addEventListener("click", function () {
+
+        const selected = document.querySelectorAll(
+            'input[name="seats"]:checked'
+        ).length;
+
+        if (selected === 0) {
+            alert("Please select at least one seat.");
+            return;
+        }
+
+        if (!isLoggedIn) {
+
+            loginModal.classList.add("active");
+            document.body.classList.add("modal-open");
+
+        } else {
+
+            bookingForm.requestSubmit();
+
+        }
+
+    });
+
+
+    // CLOSE POPUP
+
+    function closeLoginPopup() {
+        loginModal.classList.remove("active");
+        document.body.classList.remove("modal-open");
+    }
+
+    closeModal.addEventListener("click", closeLoginPopup);
+
+    loginModal.addEventListener("click", function (event) {
+        if (event.target === loginModal) {
+            closeLoginPopup();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeLoginPopup();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

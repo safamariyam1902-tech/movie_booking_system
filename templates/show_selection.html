@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Show</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+
+<main class="page-wrap narrow-wrap">
+
+    <a class="back-link"
+       href="{% url 'movie_detail' movie.id %}">
+        ← Back to Movie
+    </a>
+
+    <div class="page-heading">
+        <span class="eyebrow">STEP 1 OF 2</span>
+        <h1>Choose Your Show</h1>
+        <p>{{ movie.movie_name }}</p>
+    </div>
+
+    <div class="show-list">
+
+        {% for show in shows %}
+
+        <form method="post" class="show-option">
+            {% csrf_token %}
+
+            <div>
+                <strong>{{ show.theatre.theatre_name }}</strong>
+
+                <span>{{ show.theatre.location }}</span>
+
+                <span>
+                    {{ show.show_date }}
+                    · {{ show.show_time|time:"g:i A" }}
+                </span>
+            </div>
+
+            <strong class="price">
+                ₹{{ show.ticket_price }}
+            </strong>
+
+            <input type="hidden"
+                   name="show_id"
+                   value="{{ show.id }}">
+
+            <button class="btn btn-primary" type="submit">
+                Choose Seats
+            </button>
+
+        </form>
+
+        {% empty %}
+
+        <div class="empty-state">
+            No shows available.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+{% include 'footer.html' %}
+</body>
+</html>

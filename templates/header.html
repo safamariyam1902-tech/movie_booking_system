@@ -1,0 +1,52 @@
+
+{% load static %}
+
+<header class="site-header">
+    <nav class="navbar">
+
+        <!-- Brand -->
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">▶</span>
+            <span class="brand-name">
+                Movie<span>Screening</span>
+            </span>
+        </a>
+
+        <!-- Navigation Links -->
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'movie_list' %}">Movies</a>
+
+            <a class="nav-button" href="{% url 'movie_list' %}">
+                Book Tickets
+            </a>
+
+            {% if user.is_authenticated %}
+
+
+                <form method="post"
+                      action="{% url 'logout' %}"
+                      style="display:inline;">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="nav-button">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a class="nav-button" href="{% url 'login' %}">
+                    Login
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+</header>

@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.movie_name }}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+
+<main class="page-wrap">
+
+    <a class="back-link" href="{% url 'movie_list' %}">
+        ← Back to Movies
+    </a>
+
+    <section class="detail-card">
+
+        {% if movie.poster %}
+            <img class="detail-poster"
+                 src="{{ movie.poster.url }}"
+                 alt="{{ movie.movie_name }}">
+        {% else %}
+            <div class="detail-poster poster-placeholder">
+                CINEMA
+            </div>
+        {% endif %}
+
+        <div class="detail-content">
+
+            <span class="eyebrow">MOVIE DETAILS</span>
+
+            <h1>{{ movie.movie_name }}</h1>
+
+            <div class="movie-meta">
+                <span>{{ movie.language }}</span>
+                <span>{{ movie.duration }} minutes</span>
+                <span>{{ movie.release_date }}</span>
+                <span>{{movie.rating}}</span>
+                <span>{{movie.genre}}</span>
+            </div>
+
+            <p>{{ movie.description }}</p>
+
+            <a class="btn btn-primary"
+               href="{% url 'show_selection' movie.id %}">
+                Book Tickets →
+            </a>
+
+        </div>
+
+    </section>
+
+<!-- SEARCH AND FILTER BAR -->
+
+<form method="GET" class="show-search-bar">
+    <input
+        type="search"
+        name="search"
+        placeholder="Search theatre, location, price, date or time..."
+        value="{{ request.GET.search }}"
+    >
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+
+    <a href="{% url 'movie_detail' movie.id %}" class="btn btn-outline">
+        Clear
+    </a>
+</form>
+
+
+
+<!-- AVAILABLE SHOWS SECTION -->
+
+<section class="section compact-section">
+
+    <h2>Available Shows</h2>
+
+    {% for show in shows %}
+
+        <div class="show-row">
+
+            <div>
+                <strong class="price">{{ show.theatre.theatre_name }}</strong>
+
+                <span>{{ show.theatre.location }}</span>
+
+                <span>
+                    {{ show.show_date }}
+                    · {{ show.show_time|time:"g:i A" }}
+                </span>
+            </div>
+
+            <strong class="price">
+                ₹{{ show.ticket_price }}
+            </strong>
+
+            <a class="btn btn-outline"
+               href="{% url 'seat_selection' show.id %}">
+                Select Seats
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-state">
+            No shows match your filters.
+            Try changing your search options.
+        </div>
+
+    {% endfor %}
+
+</section>
+
+</main>
+
+{% include 'footer.html' %}
+</body>
+</html>

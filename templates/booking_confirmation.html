@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="page-wrap confirmation-wrap">
+
+    <section class="confirmation-card">
+
+        <div class="success-icon">✓</div>
+
+        <span class="eyebrow">BOOKING {{ booking.status|upper }}</span>
+
+        <h1>Your Tickets Are Reserved!</h1>
+
+        <p class="muted">
+            Your movie booking has been successfully created.
+        </p>
+
+        <div class="reference-box">
+
+            <span>BOOKING REFERENCE</span>
+
+            <strong>{{ booking.booking_reference }}</strong>
+
+        </div>
+
+        <div class="confirmation-details">
+
+            <div>
+                <span>Movie</span>
+                <strong>{{ booking.show.movie.movie_name }}</strong>
+            </div>
+
+            <div>
+                <span>Theatre</span>
+                <strong>{{ booking.show.theatre.theatre_name }}</strong>
+            </div>
+
+            <div>
+                <span>Date & Time</span>
+                <strong>
+                    {{ booking.show.show_date }}
+                    · {{ booking.show.show_time|time:"g:i A" }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Customer</span>
+                <strong>{{ booking.customer_name }}</strong>
+            </div>
+
+            <div>
+                <span>Seats</span>
+                <strong>
+                    {% for item in booked_seats %}
+                        {{ item.seat.seat_number }}
+                        {% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        No seats
+                    {% endfor %}
+                </strong>
+            </div>
+
+            <div>
+                <span>Total Amount</span>
+                <strong class="price">
+                    ₹{{ booking.total_amount }}
+                </strong>
+            </div>
+
+        </div>
+
+        <p class="notice">
+            This booking is confirmed by the application.
+            Online payment is not included.
+        </p>
+
+        <a class="btn btn-primary"
+           href="{% url 'home' %}">
+            Back to Home
+        </a>
+
+    </section>
+
+</main>
+
+{% include 'footer.html' %}
+</body>
+</html>

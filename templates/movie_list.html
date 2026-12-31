@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Movies</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+{% include 'header.html' %}
+
+<main class="page-wrap">
+
+    <div class="page-heading">
+        <span class="eyebrow">FIND YOUR NEXT MOVIE</span>
+        <h1>Now Showing</h1>
+        <p>Browse movies and find the perfect show for you.</p>
+    </div>
+
+    <form class="filter-bar" method="get">
+
+        <input type="search"
+               name="q"
+               value="{{ search_query }}"
+               placeholder="Search movie name...">
+
+        <select name="language">
+            <option value="">All Languages</option>
+
+            {% for item in languages %}
+                <option value="{{ item }}"
+                    {% if selected_language == item %}
+                        selected
+                    {% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <button class="btn btn-primary" type="submit">
+            Search
+        </button>
+
+        <a class="btn btn-light"
+           href="{% url 'movie_list' %}">
+            Clear
+        </a>
+
+    </form>
+
+    <div class="movie-grid">
+
+        {% for movie in movies %}
+
+        <article class="movie-card">
+
+            <a href="{% url 'movie_detail' movie.id %}">
+
+                {% if movie.poster %}
+                    <img class="poster"
+                         src="{{ movie.poster.url }}"
+                         alt="{{ movie.movie_name }}">
+                {% else %}
+                    <div class="poster poster-placeholder">
+                        CINEMA
+                    </div>
+                {% endif %}
+
+            </a>
+
+            <div class="movie-info">
+
+                <span class="movie-language">
+                    {{ movie.language }}
+                    · {{ movie.duration }} min
+                </span>
+
+                <h3>{{ movie.movie_name }}</h3>
+
+                <a class="btn btn-outline"
+                   href="{% url 'movie_detail' movie.id %}">
+                    View Details
+                </a>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty-state">
+            No matching movies found.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+{% include 'footer.html' %}
+
+</body>
+</html>
